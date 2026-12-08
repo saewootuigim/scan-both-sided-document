@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the main window. File dialogs and opening files are done from Rust, so only core IPC/events are needed here.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

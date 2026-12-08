@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scan Up Then Bottom</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <header class="brand">
+        <h1>Scan Up Then Bottom</h1>
+        <p>Front on the top half, back on the bottom half, one page.</p>
+      </header>
+
+      <section class="panel">
+        <h2>Scanner</h2>
+        <div class="row">
+          <select id="scanner" aria-label="Scanner"></select>
+          <button id="refresh" class="icon" title="Look for scanners again" aria-label="Refresh scanner list">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 3.5v3.5h-3.5" /></svg>
+          </button>
+        </div>
+        <p id="scanner-note" class="hint"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Settings</h2>
+        <label class="field">
+          <span>Paper size</span>
+          <select id="paper">
+            <option value="letter">Letter (8.5 × 11 in)</option>
+            <option value="a4">A4 (210 × 297 mm)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Resolution</span>
+          <select id="dpi"></select>
+        </label>
+        <label class="field">
+          <span>Color</span>
+          <select id="color">
+            <option value="color">Color</option>
+            <option value="grayscale">Grayscale</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>File type</span>
+          <select id="format">
+            <option value="pdf">PDF document (.pdf)</option>
+            <option value="png">PNG image (.png)</option>
+            <option value="jpeg">JPEG image (.jpg)</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Save to</span>
+          <div class="folder">
+            <span id="folder" class="path"></span>
+            <button id="change-folder" class="small">Change…</button>
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="autosave" />
+          <span>Save automatically once both sides are scanned</span>
+        </label>
+      </section>
+
+      <section class="panel steps">
+        <button id="scan-top" class="step">
+          <span class="badge">1</span>
+          <span class="step-text"><strong>Scan front</strong><small>into the top half of the page</small></span>
+        </button>
+        <button id="scan-bottom" class="step">
+          <span class="badge">2</span>
+          <span class="step-text"><strong>Scan back</strong><small>into the bottom half of the page</small></span>
+        </button>
+        <div class="save-row">
+          <button id="save" class="primary">Save</button>
+          <button id="save-as">Save as…</button>
+        </div>
+        <p class="hint keys">Enter runs the next step, Esc cancels a scan.</p>
+      </section>
+
+      <section id="progress" class="panel progress" hidden>
+        <div class="progress-label">
+          <span id="progress-text">Scanning…</span>
+          <button id="cancel" class="link">Cancel</button>
+        </div>
+        <div class="bar"><div id="progress-bar"></div></div>
+      </section>
+
+      <section id="saved" class="panel saved" hidden>
+        <p>Saved <strong id="saved-name"></strong></p>
+        <p id="saved-folder" class="hint"></p>
+        <div class="row">
+          <button id="open-file" class="small">Open</button>
+          <button id="show-folder" class="small">Show in folder</button>
+        </div>
+      </section>
+
+      <div id="error" class="error" role="alert" hidden>
+        <span id="error-text"></span>
+        <button id="error-close" class="link" aria-label="Dismiss">×</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="toolbar">
+        <span id="page-label" class="page-label"></span>
+        <div class="spacer"></div>
+        <button id="swap" class="small" title="Put the front on the bottom and the back on top">⇅ Swap halves</button>
+        <button id="clear" class="small">New document</button>
+      </div>
+
+      <div class="stage">
+        <div class="page-wrap">
+          <div id="page" class="page">
+            <div class="half" id="half-top" data-half="top">
+              <img alt="Front side scan" hidden />
+              <div class="placeholder">
+                <strong>Front</strong>
+                <span>Put the front side face down in the half of the glass next to the corner mark, then click “Scan front”.</span>
+              </div>
+              <span class="chip"></span>
+              <div class="actions">
+                <button class="small rescan">Rescan</button>
+                <button class="small remove" title="Remove this half" aria-label="Remove this half">×</button>
+              </div>
+              <div class="overlay"><div class="spinner"></div><span class="overlay-text">Scanning…</span></div>
+            </div>
+            <div class="half" id="half-bottom" data-half="bottom">
+              <img alt="Back side scan" hidden />
+              <div class="placeholder">
+                <strong>Back</strong>
+                <span>Turn the card over and put the back side face down in the same spot, next to the corner mark, then click “Scan back”.</span>
+              </div>
+              <span class="chip"></span>
+              <div class="actions">
+                <button class="small rescan">Rescan</button>
+                <button class="small remove" title="Remove this half" aria-label="Remove this half">×</button>
+              </div>
+              <div class="overlay"><div class="spinner"></div><span class="overlay-text">Scanning…</span></div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="glass">
+          <figcaption class="glass-title">Where to place it</figcaption>
+          <div id="glass-diagram"></div>
+          <p id="glass-text" class="hint"></p>
+        </figure>
+      </div>
+    </main>
+
+    <dialog id="confirm">
+      <form method="dialog">
+        <h3 id="confirm-title"></h3>
+        <p id="confirm-text"></p>
+        <menu>
+          <button value="cancel">Cancel</button>
+          <button value="ok" id="confirm-ok" class="primary">OK</button>
+        </menu>
+      </form>
+    </dialog>
+  </body>
+</html>

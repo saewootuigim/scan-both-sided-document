@@ -1,5 +1,12 @@
 # Scan Up Then Bottom
 
+**Quick start on Windows:** extract the entire GitHub ZIP (or clone the repository),
+then double-click **`Scan Up Then Bottom.exe`** in this folder. This is the portable
+Windows x64 app: no installer, Rust, C++ Build Tools, or build step is needed.
+You can also use **`Start Scan Up Then Bottom.cmd`** beside it. Windows 10/11 and
+the WebView2 runtime are required. You can copy the executable to another folder
+and run it by itself; settings are stored in your Windows user profile.
+
 A small Windows app for scanning both sides of a card (driver's license, ID, insurance
 card…) onto **one page**: the **front** goes on the **top half** of the page and the
 **back** on the **bottom half**. The page is saved as PDF, PNG or JPEG, in Letter or A4 size.
@@ -85,6 +92,12 @@ cd pdf_merge
 ```
 
 ## Run the program
+
+For the portable app, double-click `Scan Up Then Bottom.exe` in the repository's
+base folder. It is ready to run immediately after cloning or extracting the ZIP.
+If WebView2 is missing, install it using the instructions above.
+
+To run from source instead (requires the build tools listed above):
 
 ```powershell
 cd src-tauri
